@@ -8,18 +8,22 @@ rem Reuse Baleen if it is already running.
 powershell -NoProfile -Command "try { $response = Invoke-WebRequest -UseBasicParsing -Uri '%BALEEN_URL%' -TimeoutSec 2; if ($response.StatusCode -eq 200 -and $response.Content.Contains('Your files stay on this computer')) { exit 0 }; exit 1 } catch { exit 1 }" >nul 2>&1
 if not errorlevel 1 goto openApp
 
-if exist "%~dp0baleen.exe" (
-    start "Baleen server" "%~dp0baleen.exe"
-) else (
+if exist "%~dp0Cargo.toml" (
     where cargo >nul 2>&1
     if errorlevel 1 (
-        echo Could not find baleen.exe or Cargo.
-        echo Place this launcher beside the Baleen release executable,
-        echo or install Rust to run the source project with cargo.
+        echo This looks like the Baleen source project, but Cargo is not installed.
+        echo Install Rust, or use a release folder containing baleen.exe instead.
         pause
         exit /b 1
     )
     start "Baleen server" /D "%~dp0" cmd /k cargo run
+) else if exist "%~dp0baleen.exe" (
+    start "Baleen server" "%~dp0baleen.exe"
+) else (
+    echo Could not find Cargo.toml or baleen.exe beside this launcher.
+    echo Place it in the Baleen source folder or release folder.
+    pause
+    exit /b 1
 )
 
 echo Starting Baleen. Waiting for its local server...

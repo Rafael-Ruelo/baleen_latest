@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Baleen — local file review</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <a class="wordmark" href="/" aria-label="Baleen home">baleen<span>.</span></a>
+    </header>
+
+    <main>
+      <section id="empty-view" class="empty-view" hidden>
+        <p class="eyebrow">A little room to breathe</p>
+        <h1>Choose what you’d like<br>to look through.</h1>
+        <p class="lead">Review selected files one at a time. Marked originals are deleted only after you review the list and confirm.</p>
+        <div class="import-box">
+          <button id="choose-files" class="button button-primary" type="button">Choose files</button>
+          <input id="file-picker" type="file" multiple hidden>
+          <p>Any file type · up to 50 MB each · selected originalss can be deleted after review</p>
+        </div>
+        <div class="privacy-note"><span aria-hidden="true">⌂</span><div><strong>Your files stay local.</strong><br>No account, cloud sync, analytics, or background folder scanning.</div></div>
+      </section>
+
+      <section id="review-view" class="review-view" hidden>
+        <div class="review-topline">
+          <div><p class="eyebrow">Review your files</p><p class="progress-copy" id="progress-copy">Item 1 of 1</p></div>
+          <div class="review-tools"><button class="quiet-button" id="marked-open">Marked <span id="marked-count" class="count-pill">0</span></button><button class="quiet-button" id="trash-open">Baleen Trash <span id="trash-count" class="count-pill">0</span></button><button class="quiet-button" id="storage-open">Storage</button></div>
+        </div>
+        <progress class="progress-track" id="progress-bar" aria-label="Review progress" value="0" max="100"></progress>
+
+        <div class="paper-workspace">
+          <div class="file-stage" id="file-stage" aria-live="polite"></div>
+          <aside class="file-details" id="file-details"></aside>
+        </div>
+        <div class="review-actions" id="review-actions">
+          <button class="decision-button keep-button" id="keep-button"><span class="button-symbol">✓</span><span>Keep</span><kbd>K</kbd></button>
+          <button class="decision-button mark-button" id="mark-button"><span class="button-symbol">↘</span><span>Mark for removal</span><kbd>M</kbd></button>
+          <button class="undo-button" id="undo-button" disabled>↶ <span>Undo</span></button>
+        </div>
+        <div class="review-bottom"><span>Marking only adds a file to your review list.</span><button class="pause-button" id="pause-button">Ⅱ &nbsp; Pause review</button></div>
+      </section>
+
+      <section id="complete-view" class="complete-view" hidden>
+        <p class="eyebrow">Review complete</p><h1>That’s everything<br>in this batch.</h1>
+        <p class="lead" id="complete-summary"></p>
+        <div class="complete-actions"><button class="button button-primary" id="complete-marked">Review marked items</button><button class="button button-secondary" id="complete-trash"><span id="complete-trash-label">Baleen Trash</span> <span id="complete-trash-count" class="count-pill">0</span></button><button class="button button-secondary" id="import-more">Add more files</button><button class="undo-button" id="complete-undo" hidden>↶ Undo last decision</button></div>
+      </section>
+    </main>
+
+    <footer class="app-footer"><span id="storage-summary">Baleen stores a separate local copy.</span><button id="storage-footer" class="footer-link">Storage &amp; data controls</button></footer>
+  </div>
+
+  <div id="pause-banner" class="status-banner" role="status" hidden>Review paused. Your place is saved.</div>
+  <div id="cooldown-banner" class="status-banner warning-banner" role="alert" hidden>Please wait <span id="cooldown-seconds">3</span> seconds before another decision.</div>
+  <div id="import-status" class="import-status" role="status" hidden><span id="import-copy">Importing selected files…</span><button id="cancel-import" class="footer-link">Cancel import</button></div>
+
+  <dialog id="marked-dialog" class="panel-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">Your decision list</p><h2>Marked for removal</h2></div><button class="icon-button" data-close="marked-dialog" aria-label="Close">×</button></div>
+    <p class="dialog-copy" id="marked-instruction">Review every marked item. Select originals Baleen can verify and permanently delete.</p>
+    <div id="marked-list" class="item-list"></div>
+    <div class="dialog-footer"><button class="button button-secondary" data-close="marked-dialog">Back to review</button><button id="move-trash" class="button button-danger" disabled>Continue to final confirmation</button></div>
+  </dialog>
+
+  <dialog id="finalize-dialog" class="confirm-dialog">
+    <p class="eyebrow">Permanent deletion</p><h2 id="finalize-heading">Delete selected originals from this computer?</h2>
+    <p id="finalize-copy">This removes the selected original files and Baleen’s copies. There is no Baleen Trash or undo for this action.</p>
+    <label class="confirm-label" id="delete-phrase-label" for="delete-phrase">Type <strong>DELETE SELECTED ORIGINALS</strong> to continue</label><input id="delete-phrase" autocomplete="off" spellcheck="false">
+    <p id="delete-progress" class="dialog-copy" role="status" hidden></p>
+    <div class="dialog-footer"><button class="button button-secondary" data-close="finalize-dialog">Keep reviewing</button><button id="confirm-finalize" class="button button-danger" disabled>Delete originals permanently</button></div>
+  </dialog>
+
+  <dialog id="trash-dialog" class="panel-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">Reversible storage</p><h2 id="trash-heading">Baleen Trash</h2></div><button class="icon-button" data-close="trash-dialog" aria-label="Close">×</button></div>
+    <p class="dialog-copy" id="trash-description">Trash contains Baleen’s copies. Restore an item to put it back in your review list.</p>
+    <div id="trash-list" class="item-list"></div>
+    <div class="dialog-footer"><button class="button button-secondary" data-close="trash-dialog">Close</button></div>
+  </dialog>
+
+  <dialog id="storage-dialog" class="panel-dialog">
+    <div class="dialog-heading"><div><p class="eyebrow">On this computer</p><h2>Your Baleen storage</h2></div><button class="icon-button" data-close="storage-dialog" aria-label="Close">×</button></div>
+    <div class="storage-facts"><div><span>Stored copies</span><strong id="storage-used">0 bytes</strong></div><div><span>Managed folder</span><code id="storage-location"></code></div><div><span>Browser file references</span><strong id="storage-handles">0 saved</strong></div></div>
+    <p class="dialog-copy" id="storage-description">Baleen stores imported copies and its local index on this computer. It never scans other folders.</p>
+    <div class="storage-controls"><h3>Clear Baleen’s stored data</h3><p id="clear-description">This permanently removes Baleen’s copies, including items in Trash, and clears your review list. It cannot be undone.</p><button id="clear-open" class="button button-danger">Clear all Baleen data…</button></div>
+    <div class="dialog-footer"><button class="button button-secondary" data-close="storage-dialog">Done</button></div>
+  </dialog>
+
+  <dialog id="clear-dialog" class="confirm-dialog">
+    <p class="eyebrow">Permanent action</p><h2>Clear all Baleen data?</h2><p>This permanently deletes every copy stored by Baleen, including its Trash, and clears Baleen’s browser-local file references. It does not delete original files.</p>
+    <label class="confirm-label" for="clear-phrase">Type <strong>CLEAR BALEEN DATA</strong> to confirm</label><input id="clear-phrase" autocomplete="off" spellcheck="false">
+    <div class="dialog-footer"><button class="button button-secondary" data-close="clear-dialog">Cancel</button><button id="confirm-clear" class="button button-danger" disabled>Clear Baleen data</button></div>
+  </dialog>
+
+</body>
+</html>

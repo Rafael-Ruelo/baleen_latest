@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>Baleen — make room for what matters</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/startup.js" defer></script>
+</head>
+<body class="startup-page">
+  <main class="startup-main">
+    <div class="startup-mark" aria-label="Baleen">
+      <span class="startup-letter">b</span><span class="startup-letter">a</span><span class="startup-letter">l</span><span class="startup-letter">e</span><span class="startup-letter">e</span><span class="startup-letter">n</span><span class="startup-period startup-letter">.</span>
+    </div>
+
+    <p class="startup-caption">lorem ipsum</p>
+
+    <nav class="startup-actions" aria-label="Get started">
+      <button class="startup-howto" id="how-to-button" type="button">How to use</button>
+      <a class="startup-begin" id="begin-button" href="/index.html">Start reviewing</a>
+    </nav>
+
+    <p class="startup-local"><span aria-hidden="true">●</span> Your files stay on this computer</p>
+  </main>
+
+  <dialog class="howto-dialog" id="how-to-dialog" aria-labelledby="how-to-title">
+    <div class="howto-heading">
+      <div>
+        <p class="eyebrow">A quick guide</p>
+        <h1 id="how-to-title">A little room, one file at a time.</h1>
+      </div>
+      <button class="howto-close" id="close-how-to" type="button" aria-label="Close guide">×</button>
+    </div>
+
+    <ol class="howto-steps">
+      <li>
+        <span class="howto-step-number">01</span>
+        <div>
+          <h2>Choose a batch</h2>
+          <p>Select files with your computer’s file picker. Baleen imports a separate local copy; it doesn’t scan folders.</p>
+        </div>
+      </li>
+      <li>
+        <span class="howto-step-number">02</span>
+        <div>
+          <h2>Review each item</h2>
+          <p><strong>Keep</strong> leaves the original untouched and keeps Baleen’s copy. <strong>Mark for removal</strong> only adds the item to your review list.</p>
+        </div>
+      </li>
+      <li>
+        <span class="howto-step-number">03</span>
+        <div>
+          <h2>Check the marked list</h2>
+          <p>Review and select the originals you want removed. Nothing is deleted just because it was marked.</p>
+        </div>
+      </li>
+      <li>
+        <span class="howto-step-number">04</span>
+        <div>
+          <h2>Confirm permanent deletion</h2>
+          <p>After a separate typed confirmation, Baleen removes the selected original from its folder and removes Baleen’s copy. There’s no Baleen Trash or undo for this final action.</p>
+        </div>
+      </li>
+    </ol>
+
+    <p class="howto-note">Files you keep remain in Baleen until you remove them through its controls. Your originals stay unchanged unless you complete the final deletion step.</p>
+
+    <div class="howto-footer">
+      <button class="startup-howto" id="done-how-to" type="button">Got it</button>
+      <a class="startup-begin howto-start" href="/index.html">Start reviewing</a>
+    </div>
+  </dialog>
+</body>
+</html>

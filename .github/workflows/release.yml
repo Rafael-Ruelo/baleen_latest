@@ -1,0 +1,47 @@
+name: Build Baleen release
+
+on:
+  push:
+    tags:
+      - "v*"
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Install Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Build Baleen
+        run: cargo build --release
+
+      - name: Package release files
+        shell: pwsh
+        run: |
+          $packageDir = "Baleen"
+          New-Item -ItemType Directory -Force -Path $packageDir | Out-Null
+
+          Copy-Item "target/release/baleen.exe" $packageDir
+          Copy-Item "README.md" $packageDir
+
+          if (Test-Path "demo-files") {
+            Copy-Item "demo-files" "$packageDir/demo-files" -Recurse
+          }
+
+          Compress-Archive -Path "$packageDir/*" -DestinationPath "Baleen-windows-x64.zip"
+
+      - name: Publish GitHub Release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        shell: pwsh
+        run: |
+          gh release create "$env:GITHUB_REF_NAME" "Baleen-windows-x64.zip" `
+            --title "Baleen $env:GITHUB_REF_NAME" `
+            --generate-notes

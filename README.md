@@ -47,6 +47,14 @@ Baleen can import arbitrary file types up to 50 MB each. PNG, JPEG, GIF, and Web
 
 ## Demo and limitations
 
-Use `demo-files/sample-note.txt` to try the flow. It contains fictional content. Confirm that it stays in place while you review it, then test permanent deletion only with a disposable copy.
+- You can try pretty much any files, but please refrain from using your important files if you're just testing it out! I suggest trying out screenshots first, then revisit the path where you opened the screenshot to verify if it is deleted on your end.
+- KEEP IN MIND: it doesn't go to recycle bin, once you delete it, it's gone forever!
 
-This prototype has not been compiled or run in the current workspace because Rust is unavailable in the environment. Browser file deletion also depends on API support and user-granted permission. Do not treat this prototype as secure erasure or use important files until the full build and flow have been verified on the target computer.
+## How to run it
+
+- You'll have to download the zip file of it first, I have not published it properly yet, so that is the best I can do as of the moment!
+- Go to the src folder and click the "Start baleen.bat", it's a windows batch file
+- If the startup page doesn't work, please run this on console using the inspect element (within the baleen local host):
+  localStorage.removeItem('baleen-started');
+  location.reload();
+  
